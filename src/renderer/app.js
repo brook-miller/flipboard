@@ -169,7 +169,7 @@
     if (!sections.length) {
       entries.push({ type: 'cap', name: model.error ? 'NO SIGNAL' : 'TASKS', count: '' });
       entries.push({ type: 'row', text: model.error || 'NO TASKS YET', item: null, done: false });
-      if (!model.error) entries.push({ type: 'row', text: 'ADD - ( ) ITEMS TO TV BOARD.MD', item: null, done: false });
+      if (!model.error) entries.push({ type: 'row', text: 'ADD - ( ) ITEMS TO ' + String(model.file || 'tasks.md').split(/[\\/]/).pop(), item: null, done: false });
     }
     return entries;
   }
