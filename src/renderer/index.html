@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' file:">
+<title>Flipboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="photos"></div>
+  <div id="vignette"></div>
+
+  <div id="panel">
+    <div id="panel-bg"><div id="panel-bg-inner"></div></div>
+    <div id="panel-tint"></div>
+    <div id="board">
+      <div id="header" class="row header"></div>
+      <div id="rows"></div>
+    </div>
+  </div>
+
+  <div id="week">
+    <div id="week-top">
+      <div id="week-title" class="row header"></div>
+      <div id="week-nav"><span data-act="-1">‹ PREV</span><span data-act="0">THIS WEEK</span><span data-act="1">NEXT ›</span><span data-act="close">CLOSE</span></div>
+    </div>
+    <div id="week-grid"></div>
+  </div>
+
+  <div id="caption">
+    <div id="caption-tiles" class="row"></div>
+    <div id="caption-credit"></div>
+  </div>
+
+  <script src="flap.js"></script>
+  <script src="week.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

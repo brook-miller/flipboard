@@ -1,0 +1,11 @@
+node_modules/
+# Personal data lives in ~/.flipboard (or $FLIPBOARD_HOME), never here. These are a safety net
+# in case someone points FLIPBOARD_HOME at the repo or copies files in by hand.
+.flipboard/
+/config.json
+/calendars.json
+/tasks.md
+photos/
+*.log
+*.log.1
+.DS_Store

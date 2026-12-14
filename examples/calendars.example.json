@@ -1,0 +1,7 @@
+{
+  "refreshMinutes": 5,
+  "calendars": [
+    { "name": "WRK", "url": "https://outlook.office365.com/owa/calendar/<id>/<key>/calendar.ics" },
+    { "name": "HOM", "url": "https://calendar.google.com/calendar/ical/<you>%40gmail.com/private-<key>/basic.ics" }
+  ]
+}

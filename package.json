@@ -1,0 +1,23 @@
+{
+  "name": "flipboard",
+  "version": "1.0.0",
+  "description": "Split-flap board for a spare monitor: daily tasks from a markdown file, meetings from several calendars, over your own rotating background photos",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "displays": "electron . --list-displays",
+    "photos": "node scripts/fetch-photos.mjs",
+    "install-login": "node scripts/install-login.mjs",
+    "uninstall-login": "node scripts/install-login.mjs --remove",
+    "test": "node scripts/test-tasks.js && node scripts/test-calendar.js",
+    "e2e": "electron . --e2e",
+    "shot": "electron . --shot"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "chokidar": "^6.0.0",
+    "electron": "^45.6.2",
+    "node-ical": "^0.27.7"
+  }
+}

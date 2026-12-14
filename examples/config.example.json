@@ -1,0 +1,14 @@
+{
+  "mode": "fullscreen",
+  "display": "auto",
+  "tasksFile": "tasks.md",
+  "photosDir": "photos",
+  "photoIntervalMinutes": 15,
+  "crossfadeSeconds": 5,
+  "kenBurns": true,
+  "clock24h": false,
+  "sound": false,
+  "showCredit": true,
+  "alwaysOnTop": false,
+  "board": { "side": "right", "vertical": "bottom", "columns": 44, "widthPct": 50, "flipMs": 80 }
+}
