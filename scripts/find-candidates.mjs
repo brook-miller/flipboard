@@ -44,17 +44,19 @@ async function download(url, file) {
   return false;
 }
 
-const places = JSON.parse(fs.readFileSync(path.join(here, 'places.json'), 'utf8'));
+// PLACES=<file> searches a different list; ID_START=<n> numbers new candidates from n so they
+// can be merged into scripts/candidates.json without clashing ids.
+const places = JSON.parse(fs.readFileSync(process.env.PLACES || path.join(here, 'places.json'), 'utf8'));
 // Re-runs resume: queries already recorded in candidates.json (or the .done list) are skipped.
 const outFile = path.join(outDir, 'candidates.json');
 const doneFile = path.join(outDir, 'queries.done');
 const out = fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, 'utf8')) : [];
 const done = new Set(fs.existsSync(doneFile) ? fs.readFileSync(doneFile, 'utf8').split('\n').filter(Boolean) : out.map((c) => c.query));
 const seen = new Set(out.map((c) => c.title));
-let n = out.length ? Math.max(...out.map((c) => Number(c.id))) + 1 : 0;
+let n = Math.max(Number(process.env.ID_START) || 0, out.length ? Math.max(...out.map((c) => Number(c.id))) + 1 : 0);
 
 for (const kind of ['surf', 'mountain']) {
-  for (const [caption, queries] of places[kind]) {
+  for (const [caption, queries] of places[kind] || []) {
     for (const q of queries) {
       if (done.has(q)) continue;
       let data;
