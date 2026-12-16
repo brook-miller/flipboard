@@ -159,6 +159,15 @@ body.idle, body.idle * { cursor: none !important; }
 #caption .row { margin: 0; padding: calc(var(--t) * 0.22); border-radius: calc(var(--t) * 0.22);
   background: rgba(8, 10, 13, 0.55); box-shadow: 0 calc(var(--t) * 0.2) calc(var(--t) * 0.8) rgba(0, 0, 0, 0.45); }
 #caption .row:empty { display: none; }
+#caption-line { display: flex; align-items: center; gap: calc(var(--t) * 0.5); }
+#caption:not(.left) #caption-line { flex-direction: row-reverse; }
+#photo-nav { display: flex; gap: calc(var(--t) * 0.2); font-weight: 700; font-size: calc(var(--t) * 1.1); line-height: 1; }
+#photo-nav span {
+  padding: calc(var(--t) * 0.1) calc(var(--t) * 0.3); cursor: pointer; color: rgba(255, 255, 255, 0.4);
+  text-shadow: 0 0 0.6vh rgba(0, 0, 0, 0.9); transition: color 0.3s ease;
+}
+#photo-nav span:hover { color: var(--amber); }
+#photo-nav span.off { color: rgba(255, 255, 255, 0.12); pointer-events: none; }
 #caption-credit {
   margin-top: 0.6vh; font-size: 1.05vh; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase;
   color: rgba(255, 255, 255, 0.78); text-shadow: 0 0 0.6vh rgba(0, 0, 0, 0.9), 0 0.1vh 0.2vh rgba(0, 0, 0, 0.9);

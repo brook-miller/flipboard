@@ -149,6 +149,20 @@ module.exports = function createShot({ E2E, startWatchers, ROOT, config, readPho
         await capture('08-week-next');
         log('week title after NEXT:', await win.webContents.executeJavaScript("[...document.querySelectorAll('#week-title .top .g')].map(g => g.textContent).join('').trim()"));
       }
+      if (want('photonav')) {
+        await open(bright);
+        const cap = () => win.webContents.executeJavaScript("[...document.querySelectorAll('#caption-tiles .top .g')].map(g => g.textContent).join('').trim() + ' | ' + document.querySelector('#caption-credit').textContent");
+        const click = async (dir) => { await win.webContents.executeJavaScript(`document.querySelector('#photo-nav [data-dir="${dir}"]').click()`); await sleep(2500); };
+        const first = await cap();
+        const backOff = await win.webContents.executeJavaScript("document.querySelector('#photo-nav [data-dir=\"-1\"]').classList.contains('off')");
+        await click(1); const second = await cap();
+        await click(-1); const again = await cap();
+        await click(1); const forward = await cap();
+        log('photonav:', { first, second, again, forward, backOffAtStart: backOff });
+        if (!backOff || first === second || again !== first || forward !== second) throw new Error('photo pager failed');
+        await capture('09-photo-nav');
+        log('photonav ok: next, back and forward again all land on the right photo');
+      }
       if (want('empty')) { await open(bright); await change('empty'); await capture('05-empty'); }
       if (win) win.destroy();
     },

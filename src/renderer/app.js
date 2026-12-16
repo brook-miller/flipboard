@@ -269,6 +269,8 @@
   const photosEl = $('photos'), glassEl = $('panel-bg-inner');
   const captionStrip = new Flap.Strip($('caption-tiles'), 0);
   let photos = firstPhotos, queue = [], current = null, kbTimer = null, rotateTimer = null;
+  // Photos shown so far, so the ‹ › arrows can step back and forward through them.
+  let history = [], histIdx = -1, navBusy = false;
 
   function alignGlass() {
     // the blurred copy inside the panel must sit exactly over the full-screen photo
@@ -337,7 +339,7 @@
     $('caption-credit').textContent = 'Add images to ~/.flipboard/photos, or run: npm run photos';
     $('caption').classList.add('ready');
   }
-  async function showPhoto(photo) {
+  async function showPhoto(photo, fromHistory = false) {
     if (!photo) { if (!photos.length) showNoPhotos(); return; }
     let img;
     try { img = await loadImage(photo.url); await img.decode().catch(() => {}); }
@@ -360,6 +362,11 @@
     const old = current;
     current = layer;
     markSeen(photo.file);
+    if (!fromHistory) {
+      history = history.slice(0, histIdx + 1).concat(photo).slice(-50);
+      histIdx = history.length - 1;
+    }
+    $('photo-nav').firstElementChild.classList.toggle('off', histIdx <= 0);
     if (old) setTimeout(() => { old.main.remove(); old.glass.remove(); URL.revokeObjectURL(old.blurUrl); }, (shot ? 0 : config.crossfadeSeconds * 1000) + 500);
     clearInterval(kbTimer);
     // One tiny step twice a second is visually continuous at this speed and lets the GPU idle in between.
@@ -379,9 +386,21 @@
     rotateTimer = setTimeout(advance, Math.max(0.25, config.photoIntervalMinutes) * 60000);
   }
   async function advance() {
-    await showPhoto(nextPhoto());
+    if (histIdx < history.length - 1) await showPhoto(history[++histIdx], true);   // after going back
+    else await showPhoto(nextPhoto());
     schedule();
   }
+  async function back() {
+    if (histIdx <= 0) return;
+    await showPhoto(history[--histIdx], true);
+    schedule();
+  }
+  $('photo-nav').addEventListener('click', async (ev) => {
+    const dir = ev.target.dataset && ev.target.dataset.dir;
+    if (!dir || navBusy) return;
+    navBusy = true;
+    try { await (dir === '1' ? advance() : back()); } finally { navBusy = false; }
+  });
 
   // ------------------------------------------------------------ wiring
   let model = firstTasks;
