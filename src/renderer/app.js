@@ -406,7 +406,14 @@
   let model = firstTasks;
   week.setCalendar(model.calendar);
   tv.on('tasks', (m) => { model = m; render(model); week.setCalendar(m.calendar); });
-  tv.on('photos', (list) => { photos = list; if (!current) advance(); });
+  tv.on('photos', (list) => {
+    // Photos added while running join the current shuffle at random spots, instead of
+    // waiting until every older photo has had its turn.
+    const known = new Set(photos.map((p) => p.file));
+    photos = list;
+    for (const p of list) if (!known.has(p.file)) queue.splice(Math.floor(Math.random() * (queue.length + 1)), 0, p.file);
+    if (!current) advance();
+  });
   tv.on('next-photo', advance);
   window.addEventListener('resize', () => { render(model); week.render(); });
 
