@@ -159,8 +159,22 @@ body.idle, body.idle * { cursor: none !important; }
 #caption .row { margin: 0; padding: calc(var(--t) * 0.22); border-radius: calc(var(--t) * 0.22);
   background: rgba(8, 10, 13, 0.55); box-shadow: 0 calc(var(--t) * 0.2) calc(var(--t) * 0.8) rgba(0, 0, 0, 0.45); }
 #caption .row:empty { display: none; }
-#caption-line { display: flex; align-items: center; gap: calc(var(--t) * 0.5); }
-#caption:not(.left) #caption-line { flex-direction: row-reverse; }
+/* Controls sit on the outer side of the caption: ‹ › beside the place, thumbs beside the credit. */
+#caption-grid {
+  display: grid; grid-template-columns: auto auto; column-gap: calc(var(--t) * 0.5); align-items: center;
+  grid-template-areas: "tiles nav" "credit rate"; justify-items: end;
+}
+#caption.left #caption-grid { grid-template-areas: "nav tiles" "rate credit"; justify-items: start; }
+#photo-nav { grid-area: nav; }
+#caption-tiles { grid-area: tiles; }
+#photo-rate { grid-area: rate; display: flex; gap: calc(var(--t) * 0.35); margin-top: 0.6vh; }
+#caption-credit { grid-area: credit; }
+#photo-rate span { display: flex; cursor: pointer; padding: calc(var(--t) * 0.05); }
+#photo-rate svg { width: calc(var(--t) * 0.75); height: calc(var(--t) * 0.75); fill: rgba(255, 255, 255, 0.4);
+  filter: drop-shadow(0 0 0.4vh rgba(0, 0, 0, 0.9)); transition: fill 0.3s ease; }
+#photo-rate span[data-rate="-1"] svg { transform: rotate(180deg); }
+#photo-rate span[data-rate="1"]:hover svg, #photo-rate span.on svg { fill: var(--amber); }
+#photo-rate span[data-rate="-1"]:hover svg { fill: #ff6b5e; }
 #photo-nav { display: flex; gap: calc(var(--t) * 0.2); font-weight: 700; font-size: calc(var(--t) * 1.1); line-height: 1; }
 #photo-nav span {
   padding: calc(var(--t) * 0.1) calc(var(--t) * 0.3); cursor: pointer; color: rgba(255, 255, 255, 0.4);

@@ -135,6 +135,14 @@ npm run photos
 Most of those photos are CC BY or CC BY-SA, which require attribution. Keep `"showCredit": true`
 and the board shows each one's author and licence.
 
+**Rate photos from the board.** Next to the place caption, **‹ ›** step back and forward through
+photos, and below them are a thumbs up and a thumbs down:
+
+- **Thumbs down** takes the photo out of the rotation at once. The file is moved to
+  `~/.flipboard/rejected/` (not deleted), and `npm run photos` never downloads it again.
+- **Thumbs up** marks it as one you like. Liked photos are listed in `~/.flipboard/ratings.json`,
+  so you (or Claude) can search for more like them: see "Finding more photos" below.
+
 ### 7. Start at login
 
 ```
@@ -145,6 +153,18 @@ npm run uninstall-login     # remove
 These point at this folder, so re-run after moving the repo. Launching the app again while it
 runs brings the board back to full screen, as does **Ctrl+Alt+Shift+B** (Cmd+Alt+Shift+B on a
 Mac) from any app.
+
+## Finding more photos
+
+`scripts/find-candidates.mjs` searches Wikimedia Commons for freely licensed photos 3000+ pixels
+wide and saves thumbnails to review. To look for more like the ones you thumbed up:
+
+1. Read the `liked` entries in `~/.flipboard/ratings.json` (caption, photographer, source page) and
+   write a search list in the same shape as `scripts/places.json`.
+2. `PLACES=<that file> ID_START=<above the highest id in scripts/candidates.json> node scripts/find-candidates.mjs <folder>`
+3. Look at `<folder>/thumbs/`, copy the entries you want from `<folder>/candidates.json` into
+   `scripts/candidates.json`, and add their ids to `scripts/picks.json` (the value overrides the caption).
+4. `npm run photos` downloads the new picks. Check them at full size; soft phone shots look bad on a TV.
 
 ## Keys
 

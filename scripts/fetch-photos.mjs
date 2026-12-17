@@ -57,10 +57,18 @@ const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().rep
 const dedupe = (s) => { const w = s.split(' '); return w.length > 1 && w.slice(0, -1).join('').toLowerCase() === w[w.length - 1].toLowerCase() ? w.slice(0, -1).join(' ') : s; };
 const cleanAuthor = (s) => dedupe((s || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/^(photo(graph)?( taken)? by|by|user:)\s*/i, '').replace(/\s+/g, ' ').trim().slice(0, 60));
 
-let ok = 0, bad = 0;
+// Photos thumbed down on the board are never downloaded again.
+let rejected = new Set();
+try {
+  const r = JSON.parse(fs.readFileSync(paths.RATINGS, 'utf8').replace(/^\uFEFF/, ''));
+  rejected = new Set(Object.values(r.disliked || {}).map((x) => x.source).filter(Boolean));
+} catch { /* no ratings yet */ }
+
+let ok = 0, bad = 0, skipped = 0;
 for (const [id, override] of Object.entries(picks)) {
   const c = cands.get(id);
   if (!c) { console.error('unknown id', id); bad++; continue; }
+  if (rejected.has(c.page)) { skipped++; continue; }
   const caption = override || c.caption;
   if (have.has(c.page) && fs.existsSync(path.join(photosDir, have.get(c.page).file))) { have.get(c.page).caption = caption; ok++; continue; }
   const file = `${c.kind}-${slug(caption)}-${id}.jpg`;
@@ -100,4 +108,4 @@ for (const [id, override] of Object.entries(picks)) {
 }
 manifest.note = 'Photos from Wikimedia Commons. Each entry lists author, license and source page; CC BY / CC BY-SA images require attribution, which the app shows on screen.';
 fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 1));
-console.log(`done: ${ok} ok, ${bad} rejected, manifest has ${manifest.photos.length}`);
+console.log(`done: ${ok} ok, ${bad} rejected, ${skipped} skipped (thumbed down), manifest has ${manifest.photos.length}`);

@@ -71,7 +71,7 @@ module.exports = function createShot({ E2E, startWatchers, ROOT, config, readPho
         win.setContentSize(1280, 720);
         setWin(win);
         win.webContents.setFrameRate(60);
-        win.webContents.on('console-message', (e) => { if (e.level === 'error' || e.level === 3) log('renderer error:', e.message); });
+        win.webContents.on('console-message', (e) => { if (e.level === 'error' || e.level === 3) log('renderer error:', e.message, String(e.sourceId || '').split('/').pop() + ':' + e.lineNumber); });
         const settled = waitSignal('settled');
         await win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
         await settled;
@@ -119,6 +119,27 @@ module.exports = function createShot({ E2E, startWatchers, ROOT, config, readPho
         assert.deepStrictEqual(await rowsText(), ['FIRST THING [done]', 'SECOND THING [done]', 'A PROJECT', 'ADDED IN EDITOR']);
         fs.unlinkSync(file);
         log('e2e ok: click toggles the file byte-exactly, external edits appear on the board');
+        // 3. thumbs up / down. Only against a throwaway data folder (FLIPBOARD_HOME), since
+        // thumbs down moves the photo file.
+        const paths = require('./paths');
+        if (process.env.FLIPBOARD_HOME && readPhotos().length >= 2) {
+          const cur = () => win.webContents.executeJavaScript("decodeURIComponent(document.querySelector('#photos .layer:last-child img').src.split('/').pop())");
+          const rate = async (r) => { await win.webContents.executeJavaScript(`document.querySelector('#photo-rate [data-rate="${r}"]').click()`); await sleep(2500); };
+          const ratings = () => JSON.parse(fs.readFileSync(paths.RATINGS, 'utf8'));
+          const files = () => readPhotos().map((p) => p.file);
+          const before = files();
+          await rate(1);
+          const likedFile = Object.keys(ratings().liked)[0];
+          assert.ok(before.includes(likedFile), 'thumbs up records the photo on screen');
+          assert.ok(await win.webContents.executeJavaScript("document.querySelector('#photo-rate [data-rate=\"1\"]').classList.contains('on')"), 'thumbs up shows as on');
+          const shown = await cur();
+          await rate(-1);
+          assert.ok(!files().includes(likedFile), 'thumbs down takes the file out of photos/');
+          assert.ok(fs.existsSync(path.join(paths.REJECTED, likedFile)), 'and moves it to rejected/');
+          assert.ok(ratings().disliked[likedFile] && !ratings().liked[likedFile], 'ratings.json moves it from liked to disliked');
+          assert.notStrictEqual(await cur(), shown, 'the board moves on to another photo');
+          log('e2e ok: thumbs up is recorded; thumbs down moves the photo to rejected/ and shows the next one');
+        } else log('e2e: photo rating check skipped (needs FLIPBOARD_HOME with 2+ photos)');
         win.destroy();
         return;
       }

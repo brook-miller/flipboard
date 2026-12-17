@@ -1,7 +1,7 @@
 'use strict';
 /* global Flap, tv */
 (async function () {
-  const { config, tasks: firstTasks, photos: firstPhotos, shot } = await tv.init();
+  const { config, tasks: firstTasks, photos: firstPhotos, liked: firstLiked, shot } = await tv.init();
   const B = config.board;
   const COLS = Math.max(12, Math.min(60, B.columns | 0));
   const STATUS = 3;                       // the status flap is exactly three tiles wide
@@ -254,10 +254,11 @@
       if (e.type === 'cap') {
         caps[c].firstChild.textContent = e.name;
         caps[c].lastChild.textContent = e.count;
-        const pk = caps[c].querySelector('.peeks'), key = e.peek.map((p) => p.join('|')).join('/');
+        const peek = e.peek || [];
+        const pk = caps[c].querySelector(".peeks"), key = peek.map((p) => p.join('|')).join('/');
         if (pk.dataset.k !== key) {
           pk.dataset.k = key;
-          pk.replaceChildren(...e.peek.map(([label, act]) => { const sp = document.createElement('span'); sp.className = 'peek'; sp.textContent = label; sp.dataset.act = act; return sp; }));
+          pk.replaceChildren(...peek.map(([label, act]) => { const sp = document.createElement('span'); sp.className = 'peek'; sp.textContent = label; sp.dataset.act = act; return sp; }));
         }
         c++;
       } else rows[r++].update(e, i);
@@ -367,6 +368,7 @@
       histIdx = history.length - 1;
     }
     $('photo-nav').firstElementChild.classList.toggle('off', histIdx <= 0);
+    showRating();
     if (old) setTimeout(() => { old.main.remove(); old.glass.remove(); URL.revokeObjectURL(old.blurUrl); }, (shot ? 0 : config.crossfadeSeconds * 1000) + 500);
     clearInterval(kbTimer);
     // One tiny step twice a second is visually continuous at this speed and lets the GPU idle in between.
@@ -395,6 +397,35 @@
     await showPhoto(history[--histIdx], true);
     schedule();
   }
+  // Thumbs up marks a photo to find more like it; thumbs down removes it from the rotation
+  // (main moves the file to ~/.flipboard/rejected) and moves on to the next photo.
+  const liked = new Set(firstLiked || []);
+  function showRating() {
+    $('photo-rate').firstElementChild.classList.toggle('on', !!current && liked.has(current.photo.file));
+  }
+  $('photo-rate').addEventListener('click', async (ev) => {
+    const btn = ev.target.closest('[data-rate]');
+    if (!btn || !current || navBusy) return;
+    const file = current.photo.file;
+    navBusy = true;
+    try {
+      if (btn.dataset.rate === '1') {
+        const on = !liked.has(file);
+        if (await tv.rate(file, on ? 1 : 0)) { if (on) liked.add(file); else liked.delete(file); }
+        showRating();
+      } else if (await tv.rate(file, -1)) {
+        liked.delete(file);
+        photos = photos.filter((p) => p.file !== file);
+        queue = queue.filter((f) => f !== file);
+        const before = history.slice(0, histIdx + 1).filter((p) => p.file !== file).length;
+        history = history.filter((p) => p.file !== file);
+        histIdx = before - 1;
+        if (histIdx < history.length - 1) history = history.slice(0, histIdx + 1);   // drop forward history
+        await showPhoto(nextPhoto());
+        schedule();
+      }
+    } finally { navBusy = false; }
+  });
   $('photo-nav').addEventListener('click', async (ev) => {
     const dir = ev.target.dataset && ev.target.dataset.dir;
     if (!dir || navBusy) return;

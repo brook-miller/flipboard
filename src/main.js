@@ -266,7 +266,43 @@ function syncToDisplay() {
 }
 
 // ---------------------------------------------------------------- ipc
-ipcMain.handle('init', () => ({ config, tasks: SHOT && !E2E ? shot.fixture('normal') : readTasks(), photos: readPhotos(), shot: SHOT ? shot.params : null }));
+ipcMain.handle('init', () => ({ config, tasks: SHOT && !E2E ? shot.fixture('normal') : readTasks(), photos: readPhotos(), liked: Object.keys(readRatings().liked), shot: SHOT ? shot.params : null }));
+
+// ---------------------------------------------------------------- photo ratings
+// ~/.flipboard/ratings.json: { liked: { file: info }, disliked: { file: info } }. Liked photos
+// are the examples to search for more like; disliked ones are moved to ~/.flipboard/rejected
+// (not deleted) and `npm run photos` never downloads them again.
+function readRatings() {
+  try {
+    const r = JSON.parse(fs.readFileSync(paths.RATINGS, 'utf8').replace(/^\uFEFF/, ''));
+    return { liked: r.liked || {}, disliked: r.disliked || {} };
+  } catch { return { liked: {}, disliked: {} }; }
+}
+function photoInfo(file) {
+  let m = {};
+  try { m = (JSON.parse(fs.readFileSync(path.join(config.photosDir, 'manifest.json'), 'utf8')).photos || []).find((p) => p.file === file) || {}; } catch { /* own photo, no manifest */ }
+  return { caption: m.caption || '', author: m.author || '', source: m.source || '', kind: m.kind || '', at: new Date().toISOString() };
+}
+ipcMain.handle('rate', (_e, { file, rating }) => {
+  if (typeof file !== 'string' || path.basename(file) !== file || !IMAGE_RE.test(file)) return false;
+  if (SHOT && !E2E) return true;                       // screenshots never touch real photos
+  const src = path.join(config.photosDir, file);
+  const r = readRatings();
+  try {
+    if (rating > 0) r.liked[file] = photoInfo(file);
+    else if (rating === 0) delete r.liked[file];
+    else {
+      if (!fs.existsSync(src)) return false;
+      r.disliked[file] = photoInfo(file);
+      delete r.liked[file];
+      fs.mkdirSync(paths.REJECTED, { recursive: true });
+      fs.renameSync(src, path.join(paths.REJECTED, file));
+    }
+    fs.writeFileSync(paths.RATINGS, JSON.stringify(r, null, 2) + '\n');
+    log('photo rated', rating > 0 ? 'up' : rating < 0 ? 'down (moved to rejected/)' : 'cleared', file);
+    return true;
+  } catch (e) { log('rate failed', e.message); return false; }
+});
 ipcMain.handle('toggle', (_e, { line, raw }) => {
   if (SHOT && !E2E) return false;
   try {

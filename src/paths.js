@@ -34,5 +34,7 @@ module.exports = {
   REPO, HOME, resolve, ensureHome,
   CONFIG: path.join(HOME, 'config.json'),
   CALENDARS: path.join(HOME, 'calendars.json'),
+  RATINGS: path.join(HOME, 'ratings.json'),     // thumbs up / down on photos
+  REJECTED: path.join(HOME, 'rejected'),        // thumbed-down photos are moved here, not deleted
   LOG: path.join(HOME, 'flipboard.log'),
 };
